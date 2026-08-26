@@ -156,11 +156,11 @@ export const parseSelfUser = (payload: Record<string, any>): SelfUser => {
 	const user: SelfUser = {
 		id: payload["id"],
 		uri: payload["uri"],
-		externalUrl: payload["external_urls"]["spotify"],
+		externalUrl: payload["external_urls"]?.["spotify"],
 		displayName: payload["display_name"] || payload["id"],
 		country: payload["country"],
 		email: payload["email"],
-		followers: payload["followers"]["total"],
+		followers: payload["followers"]?.total,
 		images: payload["images"],
 		product: payload["product"]
 	}
@@ -172,10 +172,10 @@ export const parseTrack = (payload: Record<string, any>): Track => {
 	const track: Track = {
 		id: payload["id"],
 		uri: payload["uri"],
-		externalUrl: payload["external_urls"]["spotify"],
+		externalUrl: payload["external_urls"]?.["spotify"],
 		name: payload["name"],
 		availableMarkets: payload["available_markets"],
-		artists: payload["artist"].map(parseArtist),
+		artists: payload["artist"]?.map(parseArtist),
 		album: parseAlbum(payload["album"]),
 		popularity: payload["popularity"],
 		previewUrl: payload["preview_url"],
@@ -203,8 +203,8 @@ export const parseTrackMetadata = (payload: Record<string, any>): TrackMetadata 
 		gid: payload["gid"],
 		name: payload["name"],
 		album: payload["album"],
-		files: payload["file"] ? payload["file"].map(parseTrackFile) : payload["alternative"][0]["file"].map(parseTrackFile),
-		preview: payload["preview"] ? payload["preview"].map(parseTrackFile) : payload["alternative"][0]["preview"].map(parseTrackFile),
+		files: payload["file"] ? payload["file"].map(parseTrackFile) : (payload["alternative"]?.[0]?.["file"] ?? []).map(parseTrackFile),
+		preview: payload["preview"] ? payload["preview"].map(parseTrackFile) : (payload["alternative"]?.[0]?.["preview"] ?? []).map(parseTrackFile),
 		hasLyrics: payload["has_lyrics"] || false,
 		languages: payload["languages"],
 		restriction: payload["restriction"]

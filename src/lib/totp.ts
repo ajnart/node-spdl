@@ -6,17 +6,27 @@ import { Endpoints } from "./const.js";
 export const getSpotifyTotp = async () => {
     const codesUrl = "https://git.gay/thereallo/totp-secrets/raw/branch/main/secrets/secrets.json"; // totp secrets source
     const codes: any = await undici.request(codesUrl)
-        .then((r) => r.body.json());
+        .then((r) => r.body.json())
+        .catch(() => null);
 
-    const sauce: string = codes.secrets[0].secret;
-    const version: number = codes.secrets[0].version;
+    const source: Array<{ secret?: string; version?: number }> = Array.isArray(codes) ? codes : Array.isArray(codes?.secrets) ? codes.secrets : [];
 
-    const validUntil = Date.parse(codes.validUntil);
-    const now = Date.now();
+    const valid = source.filter((s) => typeof s.secret === "string" && s.version !== undefined);
 
-    if (validUntil < now) {
-        if (!process.env.SPDL_NO_WARNING) {
-            console.warn(`[spdl] This totp expired at ${codes.validUntil} (version ${version}). Authentication might stop working soon if not updated.`);
+    if (valid.length === 0) {
+        throw new Error("Failed to load Spotify TOTP secrets");
+    }
+
+    const { secret: sauce, version } = valid.reduce((a, b) => (b.version! > a.version! ? b : a));
+
+    if (!Array.isArray(codes) && codes?.validUntil !== undefined) {
+        const validUntil = Date.parse(codes.validUntil);
+        const now = Date.now();
+
+        if (!Number.isNaN(validUntil) && validUntil < now) {
+            if (!process.env.SPDL_NO_WARNING) {
+                console.warn(`[spdl] This totp expired at ${codes.validUntil} (version ${version}). Authentication might stop working soon if not updated.`);
+            }
         }
     }
 
